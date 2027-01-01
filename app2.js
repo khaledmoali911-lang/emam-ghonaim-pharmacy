@@ -66,6 +66,15 @@ function viewCart(){
   </div>`;
 }
 
+/* ---------- بيانات الزبون على الجهاز ---------- */
+function deviceId(){
+  let d = localStorage.getItem("ph_device");
+  if (!d){ d = "dev-" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4); localStorage.setItem("ph_device", d); }
+  return d;
+}
+function customer(){ return read("ph_customer_v1", {}) || {}; }
+function saveCustomer(c){ write("ph_customer_v1", c); }
+
 /* ---------- إتمام الطلب ---------- */
 function viewCheckout(){
   const items = Object.entries(state.cart).map(([id, q]) => ({ p: product(id), q })).filter(x => x.p);
@@ -73,6 +82,7 @@ function viewCheckout(){
   const total = cartTotal();
   const ship = total >= PHARMACY.freeDeliveryOver ? 0 : PHARMACY.deliveryFee;
   const hasRx = items.some(x => x.p.rx);
+  const me = customer();
   return `
   <div class="crumbs"><a href="#/">الرئيسية</a> <span>/</span> <a href="#/cart">السلة</a> <span>/</span> <span>إتمام الطلب</span></div>
   <div class="section-head"><h2>إتمام الطلب</h2></div>
@@ -80,13 +90,13 @@ function viewCheckout(){
     <form class="panel" id="checkoutForm">
       <h3>بيانات التوصيل</h3>
       <div class="field-row">
-        <div class="field"><label for="cName">الاسم</label><input id="cName" required placeholder="اسمك بالكامل"></div>
-        <div class="field"><label for="cPhone">الموبايل</label><input id="cPhone" required inputmode="tel" placeholder="01xxxxxxxxx"><div class="hint">عشان الصيدلي يتواصل معاك</div></div>
+        <div class="field"><label for="cName">الاسم</label><input id="cName" required placeholder="اسمك بالكامل" value="${esc(me.name || "")}"></div>
+        <div class="field"><label for="cPhone">الموبايل</label><input id="cPhone" required inputmode="tel" placeholder="01xxxxxxxxx" value="${esc(me.phone || "")}"><div class="hint">عشان الصيدلي يتواصل معاك</div></div>
       </div>
       <div class="field-row">
         <div class="field"><label for="cArea">المنطقة</label>
-          <select id="cArea"><option>سوهاج</option><option>طهطا</option><option>المراغة</option><option>جهينة</option><option>البلينا</option><option>أخرى</option></select></div>
-        <div class="field"><label for="cAddr">العنوان بالتفصيل</label><input id="cAddr" required placeholder="الشارع، رقم العمارة، الدور"></div>
+          <select id="cArea">${["سوهاج","طهطا","المراغة","جهينة","البلينا","أخرى"].map(a=>`<option ${me.area===a?"selected":""}>${a}</option>`).join("")}</select></div>
+        <div class="field"><label for="cAddr">العنوان بالتفصيل</label><input id="cAddr" required placeholder="الشارع، رقم العمارة، الدور" value="${esc(me.addr || "")}"></div>
       </div>
       <div class="field"><label for="cNotes">ملاحظات للصيدلي (اختياري)</label><textarea id="cNotes" placeholder="مثال: بديل أرخص لو متاح، أو وقت مناسب للتوصيل"></textarea></div>
       <h3 style="margin-top:8px">طريقة الدفع</h3>
@@ -121,9 +131,10 @@ function submitOrder(form){
   const items = Object.entries(state.cart).map(([id, q]) => ({ p: product(id), q })).filter(x => x.p);
   const total = cartTotal();
   const ship = total >= PHARMACY.freeDeliveryOver ? 0 : PHARMACY.deliveryFee;
+  saveCustomer({ name, phone, area, addr, updated: new Date().toISOString() });
   const num = "SP-" + new Date().getFullYear() + "-" + String(state.orders.length + 1001).slice(-4);
   const order = {
-    num, name, phone, area, addr, notes, pay, ship,
+    num, name, phone, area, addr, notes, pay, ship, device: deviceId(),
     total: total + ship,
     items: items.map(x => ({ id: x.p.id, name: x.p.name, price: x.p.price, qty: x.q, rx: !!x.p.rx })),
     status: "جديد", at: new Date().toISOString()
