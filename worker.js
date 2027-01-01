@@ -17,6 +17,9 @@
    اختياري: KV binding اسمه PHARMACY لتخزين تعديلات الأسعار والمخزون.
    ============================================================ */
 
+import { ADMIN_HTML } from "./admin-page.js";
+import { handleAdmin, publicItems, addOrder, ordersByDevice, addRx } from "./admin-api.js";
+
 const MODEL_READ = "gemini-3.5-flash-lite";
 const MODEL_VERIFY = "gemini-3.5-flash";
 const FALLBACK_READ = ["gemini-3.5-flash-lite", "gemini-2.5-flash", "gemini-2.0-flash"];
@@ -48,6 +51,7 @@ export default {
         if (!body.image || !body.image.startsWith("data:")) return json({ error: "مفيش صورة" }, cors, 400);
         if (body.image.length > MAX_IMAGE_CHARS) return json({ error: "الصورة كبيرة — أقصى حجم ٦ ميجا" }, cors, 413);
         const result = await analyzePrescription(body.image, env);
+        try { await addRx(env, { image: body.image, lines: result.lines, models: result.models, device: body.device || null }); } catch (e) {}
         return json(result, cors);
       }
 
@@ -59,7 +63,6 @@ export default {
       }
 
       if (url.pathname === "/api/orders" && request.method === "POST") {
-        if (!telegramReady(env)) return json({ error: "البوت مش مظبوط" }, cors, 503);
         const o = await request.json();
         const lines = (o.items || []).map(i => `• ${i.name} × ${i.qty} — ${i.price * i.qty} ج.م${i.rx ? " (بوصفة)" : ""}`);
         const text = [
@@ -70,7 +73,10 @@ export default {
           "💰 الإجمالي: " + o.total + " ج.م (" + (o.pay === "cod" ? "كاش عند الاستلام" : "إنستاباي") + ")",
           o.notes ? "📝 " + o.notes : ""
         ].filter(Boolean).join("\n");
-        await tg(env, "sendMessage", { chat_id: env.TELEGRAM_CHAT_ID, text, parse_mode: "Markdown" });
+        try { await addOrder(env, o); } catch (e) {}
+        if (telegramReady(env)) {
+          await tg(env, "sendMessage", { chat_id: env.TELEGRAM_CHAT_ID, text, parse_mode: "Markdown" });
+        }
         return json({ ok: true }, cors);
       }
 
@@ -98,6 +104,25 @@ export default {
         const d = await r.json();
         const names = (d.models || []).filter(m => (m.supportedGenerationMethods || []).includes("generateContent")).map(m => m.name.replace("models/", ""));
         return json({ count: names.length, names }, cors);
+      }
+
+      if (url.pathname === "/admin" || url.pathname === "/admin/") {
+        return new Response(ADMIN_HTML, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
+      }
+
+      if (url.pathname === "/api/items" && request.method === "GET") {
+        const items = await publicItems(env);
+        return json({ items }, Object.assign({}, cors, { "cache-control": "no-store" }));
+      }
+
+      if (url.pathname === "/api/orders" && request.method === "GET") {
+        const device = url.searchParams.get("device") || "";
+        if (!device) return json({ orders: [] }, cors);
+        return json({ orders: await ordersByDevice(env, device) }, cors);
+      }
+
+      if (url.pathname.startsWith("/api/admin/")) {
+        return handleAdmin(request, url, env, json, cors);
       }
 
       if (url.pathname === "/api/products") {
