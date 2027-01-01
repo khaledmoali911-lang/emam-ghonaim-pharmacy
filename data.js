@@ -31,7 +31,7 @@ const PRODUCTS = [
   /* ---------- أدوية بدون وصفة ---------- */
   { id:"p101", name:"بنادول اكسترا ٢٤ قرص", sci:"باراسيتامول + كافيين", brand:"GSK", cat:"otc", form:"أقراص", size:"٢٤ قرص", price:55, stock:42, rx:false, hot:true,
     desc:"مسكن وخافض حرارة للصداع وآلام الجسم. الجرعة حسب تعليمات الطبيب أو النشرة." },
-  { id:"p102", name:"كونجستال ٢٠ قرص", sci:"باراسيتامول + كلورفينيرامين", brand:"Takeda", cat:"otc", form:"أقراص", size:"٢٠ قرص", price:60, old:48, stock:8, rx:false, hot:true,
+  { id:"p102", name:"كونجستال ٢٠ قرص", sci:"باراسيتامول + كلورفينيرامين", brand:"Takeda", cat:"otc", form:"أقراص", size:"٢٠ قرص", price:48, old:60, stock:8, rx:false, hot:true,
     desc:"لأعراض البرد والزكام والحساسية. يسبب النعاس — يفضل تجنبه قبل القيادة." },
   { id:"p103", name:"بروفين ٤٠٠ مجم ٢٠ قرص", sci:"إيبوبروفين", brand:"Abbott", cat:"otc", form:"أقراص", size:"٢٠ قرص", price:65, stock:30, rx:false,
     desc:"مسكن ومضاد للالتهاب. يؤخذ بعد الأكل." },
@@ -85,7 +85,7 @@ const PRODUCTS = [
   /* ---------- فيتامينات ومكملات ---------- */
   { id:"p301", name:"فيتامين د٣ ٥٠٠٠٠ وحدة ٣٠ كبسولة", sci:"كوليكالسيفيرول", brand:"Eva Pharma", cat:"vit", form:"كبسولات", size:"٣٠ كبسولة", price:175, stock:20, rx:false, hot:true,
     desc:"مكمل فيتامين د — الجرعة حسب تعليمات الطبيب." },
-  { id:"p302", name:"سنتروم أدلت ٣٠ قرص", sci:"متعدد الفيتامينات والمعادن", brand:"GSK", cat:"vit", form:"أقراص", size:"٣٠ قرص", price:620, old:540, stock:7, rx:false,
+  { id:"p302", name:"سنتروم أدلت ٣٠ قرص", sci:"متعدد الفيتامينات والمعادن", brand:"GSK", cat:"vit", form:"أقراص", size:"٣٠ قرص", price:540, old:620, stock:7, rx:false,
     desc:"فيتامينات ومعادن متعددة للبالغين." },
   { id:"p303", name:"فيروجلوبين ٣٠ كبسولة", sci:"حديد + فيتامينات", brand:"Eva Pharma", cat:"vit", form:"كبسولات", size:"٣٠ كبسولة", price:95, stock:30, rx:false,
     desc:"مكمل حديد لأنيميا نقص الحديد — بعد الأكل." },
@@ -99,7 +99,7 @@ const PRODUCTS = [
   /* ---------- عناية وتجميل ---------- */
   { id:"p401", name:"لاروش بوزاي جل غسول ٢٠٠ مل", sci:"إيفاكلار", brand:"La Roche-Posay", cat:"care", form:"غسول", size:"٢٠٠ مل", price:480, stock:6, rx:false, hot:true,
     desc:"غسول للبشرة الدهنية والمعرضة للحبوب." },
-  { id:"p402", name:"صن سكرين لاروش بوزاي ٥٠ مل", sci:"أنثيليوس", brand:"La Roche-Posay", cat:"care", form:"كريم", size:"٥٠ مل", price:620, old:549, stock:8, rx:false,
+  { id:"p402", name:"صن سكرين لاروش بوزاي ٥٠ مل", sci:"أنثيليوس", brand:"La Roche-Posay", cat:"care", form:"كريم", size:"٥٠ مل", price:549, old:620, stock:8, rx:false,
     desc:"واقي شمس واسع الطيف SPF 50+." },
   { id:"p403", name:"يوسيرين لوشن ٢٥٠ مل", sci:"أوريا ريبير", brand:"Eucerin", cat:"care", form:"لوشن", size:"٢٥٠ مل", price:390, stock:10, rx:false,
     desc:"مرطب للبشرة الجافة والحساسة." },
@@ -113,7 +113,7 @@ const PRODUCTS = [
   /* ---------- أم وطفل ---------- */
   { id:"p501", name:"بيبي دروب فيتامين د نقط ٣٠ مل", sci:"كوليكالسيفيرول", brand:"Eva Pharma", cat:"baby", form:"نقط", size:"٣٠ مل", price:80, stock:16, rx:false,
     desc:"نقط فيتامين د للأطفال — الجرعة من الطبيب." },
-  { id:"p502", name:"حفاضات بيبي جوي مقاس ٣ عدد ٦٠", sci:"—", brand:"Baby Joy", cat:"baby", form:"حفاضات", size:"٦٠ حفاضة", price:320, old:289, stock:12, rx:false,
+  { id:"p502", name:"حفاضات بيبي جوي مقاس ٣ عدد ٦٠", sci:"—", brand:"Baby Joy", cat:"baby", form:"حفاضات", size:"٦٠ حفاضة", price:289, old:320, stock:12, rx:false,
     desc:"حفاضات مقاس ٣ (٤–٩ كجم)." },
   { id:"p503", name:"حليب نان ٢ عدد ٨٠٠ جم", sci:"حليب أطفال", brand:"Nestlé", cat:"baby", form:"بودرة", size:"٨٠٠ جم", price:410, stock:9, rx:false,
     desc:"حليب أطفال من ٦ شهور — استشيري طبيب الأطفال." },
@@ -127,7 +127,7 @@ const PRODUCTS = [
     desc:"بلاستر لاصق مقاوم للماء بأحجام مختلفة." },
   { id:"p602", name:"كمامات طبية ٥٠ قطعة", sci:"—", brand:"3M", cat:"tools", form:"كمامات", size:"٥٠ قطعة", price:45, stock:100, rx:false,
     desc:"كمامات طبية ثلاث طبقات." },
-  { id:"p603", name:"ترمومتر رقمي", sci:"—", brand:"Omron", cat:"tools", form:"جهاز", size:"قطعة", price:180, old:149, stock:10, rx:false,
+  { id:"p603", name:"ترمومتر رقمي", sci:"—", brand:"Omron", cat:"tools", form:"جهاز", size:"قطعة", price:149, old:180, stock:10, rx:false,
     desc:"ترمومتر رقمي لقياس الحرارة." },
   { id:"p604", name:"جهاز قياس ضغط رقمي", sci:"—", brand:"Omron", cat:"tools", form:"جهاز", size:"قطعة", price:950, stock:4, rx:false,
     desc:"جهاز ضغط رقمي للذراع مع ذاكرة قراءات." },
