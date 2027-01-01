@@ -109,7 +109,7 @@ function dailyReport(){
   const low = items.filter(p => p.stock > 0 && p.stock <= 8);
   const fast = items.filter(p => p.hot);
   const lines = [];
-  lines.push("📋 تقرير صيدلية إمام غنيم — " + new Date().toLocaleDateString("ar-EG"));
+  lines.push("📋 تقرير صيدلية ايمان غانم — " + new Date().toLocaleDateString("ar-EG"));
   lines.push("");
   lines.push("⛔ خلص من المخزن (" + out.length + "):");
   if (out.length) out.forEach(p => lines.push("• " + p.name + " — " + p.size));
@@ -206,6 +206,7 @@ document.addEventListener("DOMContentLoaded", () => {
   renderDrawer();
   route();
   window.addEventListener("hashchange", route);
+  loadRemoteItems().then(() => { if (state.remote) route(); });
   if (isOnline()){
     fetch(CONFIG.apiBase + "/api/health").then(r => r.json()).then(h => {
       if (!h || !h.ok) return;
