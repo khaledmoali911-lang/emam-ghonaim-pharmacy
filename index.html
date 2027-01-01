@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>صيدلية إمام غنيم — طلب أدوية أونلاين</title>
+<meta name="description" content="صيدلية إمام غنيم: اطلب أدويتك ومستلزماتك أونلاين، وابعت صورة الروشتة والذكاء الاصطناعي يقراها للصيدلي.">
+<meta name="theme-color" content="#0e7a5f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%230e7a5f'/><path d='M50 24v52M24 50h52' stroke='white' stroke-width='12' stroke-linecap='round'/></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="proto-bar" id="protoBar">
+  <span>نسخة تجريبية للعرض — الأصناف والأسعار والكميات كلها بيانات تجريبية مش بيانات الصيدلية الحقيقية</span>
+</div>
+
+<header class="site-header">
+  <div class="topline">
+    <div class="wrap topline-in">
+      <span class="tl-item">توصيل لسوهاج والمراكز المجاورة</span>
+      <span class="tl-item">استشارة صيدلي مجانًا</span>
+      <span class="tl-item tl-phone">📞 0100 000 0000</span>
+    </div>
+  </div>
+  <div class="wrap header-main">
+    <a class="brand" href="#/" aria-label="صيدلية إمام غنيم">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 48 48" width="34" height="34"><rect width="48" height="48" rx="13" fill="#0e7a5f"/><path d="M24 11v26M11 24h26" stroke="#fff" stroke-width="6.5" stroke-linecap="round"/></svg>
+      </span>
+      <span class="brand-text">
+        <strong>صيدلية إمام غنيم</strong>
+        <small>صحة بيتك في مكان واحد</small>
+      </span>
+    </a>
+
+    <form class="search" id="searchForm" role="search">
+      <input id="searchInput" type="search" placeholder="ابحث عن دواء، شركة، أو عرض…" autocomplete="off" aria-label="بحث في الأدوية">
+      <button type="submit" aria-label="ابحث">
+        <svg viewBox="0 0 24 24" width="20" height="20"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16.5 16.5 21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+      <div class="suggest" id="suggest" hidden></div>
+    </form>
+
+    <div class="header-actions">
+      <button class="icon-btn" id="rxBtn" title="الروشتة">
+        <svg viewBox="0 0 24 24" width="22" height="22"><path d="M6 3h9l4 4v14H6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 9h6M9 13h6M9 17h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        <span>الروشتة</span>
+      </button>
+      <button class="icon-btn cart-btn" id="cartBtn" title="السلة">
+        <svg viewBox="0 0 24 24" width="22" height="22"><path d="M4 5h2l2.4 10.2A2 2 0 0 0 10.3 17h7.4a2 2 0 0 0 1.9-1.4L21 8H7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="10.5" cy="20" r="1.4" fill="currentColor"/><circle cx="18" cy="20" r="1.4" fill="currentColor"/></svg>
+        <span>السلة</span>
+        <em class="badge" id="cartCount" hidden>0</em>
+      </button>
+    </div>
+  </div>
+  <nav class="mainnav">
+    <div class="wrap mainnav-in" id="mainNav">
+      <a href="#/" data-nav="home">الرئيسية</a>
+      <a href="#/c/otc" data-nav="otc">أدوية بدون وصفة</a>
+      <a href="#/c/rx" data-nav="rx">أدوية بوصفة</a>
+      <a href="#/c/vit" data-nav="vit">فيتامينات ومكملات</a>
+      <a href="#/c/care" data-nav="care">عناية وتجميل</a>
+      <a href="#/c/baby" data-nav="baby">أم وطفل</a>
+      <a href="#/c/tools" data-nav="tools">أدوات ومستلزمات</a>
+      <a href="#/offers" data-nav="offers" class="nav-offer">🔥 العروض</a>
+    </div>
+  </nav>
+</header>
+
+<main id="app" class="wrap app" tabindex="-1"></main>
+
+<footer class="site-footer">
+  <div class="wrap footer-grid">
+    <div>
+      <div class="brand brand-foot">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 48 48" width="30" height="30"><rect width="48" height="48" rx="13" fill="#0e7a5f"/><path d="M24 11v26M11 24h26" stroke="#fff" stroke-width="6.5" stroke-linecap="round"/></svg>
+        </span>
+        <span class="brand-text"><strong>صيدلية إمام غنيم</strong><small>سوهاج</small></span>
+      </div>
+      <p class="foot-note">الموقع بيوفر طلب الأدوية والتوصيل. الأدوية اللي محتاجة وصفة طبية بتتصرف بعد مراجعة الصيدلي للروشتة.</p>
+    </div>
+    <div>
+      <h4>روابط سريعة</h4>
+      <ul>
+        <li><a href="#/c/otc">الأدوية</a></li>
+        <li><a href="#/offers">العروض</a></li>
+        <li><a href="#/rx">ابعت روشتة</a></li>
+        <li><a href="#/orders">طلباتي</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>الصيدلية</h4>
+      <ul>
+        <li>العنوان: شارع الجمهورية، سوهاج <span class="muted">(بيانات تجريبية)</span></li>
+        <li>التليفون: 0100 000 0000</li>
+        <li>المواعيد: يوميًا من ٩ ص إلى ١٢ م</li>
+      </ul>
+    </div>
+    <div>
+      <h4>للفريق</h4>
+      <ul>
+        <li><a href="#/admin">لوحة الصيدلي</a></li>
+        <li><a href="#/rx">مراجعة روشتة</a></li>
+        <li><a href="#/status">حالة النظام</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="wrap foot-bottom">
+    <span>© <span id="year">2027</span> صيدلية إمام غنيم — نموذج أولي (Prototype).</span>
+    <span class="proto-tag">بيانات تجريبية</span>
+  </div>
+</footer>
+
+<nav class="bottomnav" aria-label="تنقل سريع">
+  <a href="#/" data-nav="home"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M4 11 12 4l8 7v9H4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span>الرئيسية</span></a>
+  <a href="#/search" data-nav="search"><svg viewBox="0 0 24 24" width="22" height="22"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16.5 16.5 21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>بحث</span></a>
+  <a href="#/rx" data-nav="rx"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M6 3h9l4 4v14H6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 12h6M12 9v6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>الروشتة</span></a>
+  <a href="#/orders" data-nav="orders"><svg viewBox="0 0 24 24" width="22" height="22"><rect x="4" y="4" width="16" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 10h8M8 14h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>طلباتي</span></a>
+  <a href="#/cart" data-nav="cart"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M4 5h2l2.4 10.2A2 2 0 0 0 10.3 17h7.4a2 2 0 0 0 1.9-1.4L21 8H7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="10.5" cy="20" r="1.4" fill="currentColor"/><circle cx="18" cy="20" r="1.4" fill="currentColor"/></svg><span>السلة</span></a>
+</nav>
+
+<aside class="drawer" id="cartDrawer" aria-hidden="true">
+  <div class="drawer-head">
+    <h3>سلة الطلب</h3>
+    <button class="close" id="drawerClose" aria-label="إغلاق">✕</button>
+  </div>
+  <div class="drawer-body" id="drawerBody"></div>
+  <div class="drawer-foot" id="drawerFoot"></div>
+</aside>
+<div class="scrim" id="scrim" hidden></div>
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+<script src="app2.js"></script>
+<script src="app3.js"></script>
+<script src="app4.js"></script>
+</body>
+</html>
