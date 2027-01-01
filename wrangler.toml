@@ -5,6 +5,10 @@ workers_dev = true
 # مهم: يمنع أي بناء جديد من مسح المتغيرات والأسرار اللي بتتحط من لوحة Cloudflare
 keep_vars = true
 
+[[kv_namespaces]]
+binding = "PHARMACY"
+id = "144e8ce800c646c28d64f1786182247e"
+
 [vars]
 ALLOWED_ORIGIN = "https://khaledmoali911-lang.github.io"
 
