@@ -17,8 +17,10 @@
    اختياري: KV binding اسمه PHARMACY لتخزين تعديلات الأسعار والمخزون.
    ============================================================ */
 
-const MODEL_READ = "gemini-2.5-flash";
-const MODEL_VERIFY = "gemini-2.5-pro";
+const MODEL_READ = "gemini-3.5-flash-lite";
+const MODEL_VERIFY = "gemini-3.5-flash";
+const FALLBACK_READ = ["gemini-3.5-flash-lite", "gemini-2.5-flash", "gemini-2.0-flash"];
+const FALLBACK_VERIFY = ["gemini-3.5-flash", "gemini-3.5-flash-lite", "gemini-2.5-pro", "gemini-2.5-flash"];
 const NOT_WRITTEN = "مش مكتوب";
 const MAX_IMAGE_CHARS = 9 * 1024 * 1024; // ~6.7MB صورة
 
@@ -87,6 +89,15 @@ export default {
         if (b.description) out.description = await tg(env, "setMyDescription", { description: b.description });
         if (b.short_description) out.short = await tg(env, "setMyShortDescription", { short_description: b.short_description });
         return json({ ok: true, telegram: out }, cors);
+      }
+
+      if (url.pathname === "/api/models") {
+        if (url.searchParams.get("secret") !== (env.WEBHOOK_SECRET || "")) return json({ error: "forbidden" }, cors, 403);
+        const key = env.GEMINI_KEY_1 || env.GEMINI_KEY_2;
+        const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models?pageSize=200&key=" + encodeURIComponent(key));
+        const d = await r.json();
+        const names = (d.models || []).filter(m => (m.supportedGenerationMethods || []).includes("generateContent")).map(m => m.name.replace("models/", ""));
+        return json({ count: names.length, names }, cors);
       }
 
       if (url.pathname === "/api/products") {
@@ -184,17 +195,22 @@ async function gemini({ key, model, prompt, imageDataUrl, temperature = 0 }) {
 }
 
 /* مفتاح أساسي ثم احتياطي — أي فشل (429/403/5xx) يروح للتاني */
-async function callWithFailover(env, { model, prompt, imageDataUrl }) {
+async function callWithFailover(env, { model, models, prompt, imageDataUrl }) {
   const keys = [env.GEMINI_KEY_1, env.GEMINI_KEY_2].filter(Boolean);
   if (!keys.length) throw new Error("مفيش مفاتيح Gemini متظبطة على الخادم");
+  const list = models && models.length ? models : [model];
   let lastErr;
-  for (let i = 0; i < keys.length; i++) {
-    try {
-      const out = await gemini({ key: keys[i], model, prompt, imageDataUrl });
-      return { out, keyIndex: i, model };
-    } catch (e) {
-      lastErr = e;
-      if (e.status && ![403, 429, 500, 502, 503, 504].includes(e.status)) break;
+  for (const m of list) {
+    for (let i = 0; i < keys.length; i++) {
+      try {
+        const out = await gemini({ key: keys[i], model: m, prompt, imageDataUrl });
+        return { out, keyIndex: i, model: m };
+      } catch (e) {
+        lastErr = e;
+        /* 404 = الموديل مش متاح للحساب ده → جرّب الموديل اللي بعده */
+        if (e.status === 404) break;
+        if (e.status && ![403, 429, 500, 502, 503, 504].includes(e.status)) return Promise.reject(e);
+      }
     }
   }
   throw lastErr;
@@ -209,7 +225,7 @@ function parseJsonLoose(text) {
 
 async function analyzePrescription(imageDataUrl, env) {
   /* المرحلة ١: قراءة */
-  const stage1 = await callWithFailover(env, { model: MODEL_READ, prompt: READ_PROMPT, imageDataUrl });
+  const stage1 = await callWithFailover(env, { model: MODEL_READ, models: FALLBACK_READ, prompt: READ_PROMPT, imageDataUrl });
   const read = stage1.out || {};
   const rawLines = Array.isArray(read.lines) ? read.lines : [];
 
@@ -219,6 +235,7 @@ async function analyzePrescription(imageDataUrl, env) {
   try {
     const stage2 = await callWithFailover(env, {
       model: MODEL_VERIFY,
+      models: FALLBACK_VERIFY,
       prompt: VERIFY_PROMPT + "\n\nالسطور المستخرجة:\n" + JSON.stringify(rawLines, null, 1),
       imageDataUrl
     });
