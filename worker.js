@@ -1,5 +1,5 @@
 /* ============================================================
-   صيدلية إمام غنيم — Cloudflare Worker
+   صيدلية ايمان غانم — Cloudflare Worker
    - /api/rx          تحليل الروشتة على مرحلتين (قراءة + مراجعة) بمفتاحين
    - /api/rx/send     إرسال الصورة والتحليل للصيدلية على تليجرام
    - /api/orders      إشعار طلب جديد على تليجرام
@@ -77,6 +77,16 @@ export default {
         const b = await request.json();
         await tg(env, "sendMessage", { chat_id: env.TELEGRAM_CHAT_ID, text: b.text || "" });
         return json({ ok: true }, cors);
+      }
+
+      if (url.pathname === "/api/bot/profile" && request.method === "POST") {
+        if (url.searchParams.get("secret") !== (env.WEBHOOK_SECRET || "")) return json({ error: "forbidden" }, cors, 403);
+        const b = await request.json();
+        const out = {};
+        if (b.name) out.name = await tg(env, "setMyName", { name: b.name });
+        if (b.description) out.description = await tg(env, "setMyDescription", { description: b.description });
+        if (b.short_description) out.short = await tg(env, "setMyShortDescription", { short_description: b.short_description });
+        return json({ ok: true, telegram: out }, cors);
       }
 
       if (url.pathname === "/api/products") {
@@ -349,7 +359,7 @@ async function handleTelegram(update, env) {
   /* أوامر */
   if (text.startsWith("/start") || text.startsWith("/help")) {
     await tg(env, "sendMessage", { chat_id: chatId, text: [
-      "أهلاً بيك في بوت صيدلية إمام غنيم 👋",
+      "أهلاً بيك في بوت صيدلية ايمان غانم 👋",
       "",
       "ابعت صورة الروشتة → هقراها وأراجعها وأبعتلك التحليل.",
       "",
@@ -410,7 +420,7 @@ async function sendDailyReport(env, chatId) {
   const out = list.filter(p => p.stock <= 0);
   const low = list.filter(p => p.stock > 0 && p.stock <= 8);
   const text = [
-    "📋 *تقرير آخر اليوم — صيدلية إمام غنيم*",
+    "📋 *تقرير آخر اليوم — صيدلية ايمان غانم*",
     "📅 " + new Date().toLocaleDateString("ar-EG", { timeZone: "Africa/Cairo" }),
     "",
     `⛔ خلص من المخزن (${out.length}):`,
