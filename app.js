@@ -26,6 +26,7 @@ const state = {
   orders: read(LS.orders, []),
   overrides: read(LS.overrides, {}),
   rx: read(LS.rx, null),
+  remote: read("ph_items_v1", null),
   admin: sessionStorage.getItem(LS.admin) === "1",
   filter: { sort: "pop" }
 };
@@ -52,13 +53,26 @@ function toast(msg, kind){
 
 /* ---------- الأسعار بعد تعديلات الصيدلي ---------- */
 function product(id){
-  const p = PRODUCTS.find(x => x.id === id);
+  const src = (state.remote && state.remote.length) ? state.remote : PRODUCTS;
+  const p = src.find(x => x.id === id) || PRODUCTS.find(x => x.id === id);
   if (!p) return null;
   const o = state.overrides[id];
   return o ? Object.assign({}, p, o) : p;
 }
 function allProducts(){
+  if (state.remote && state.remote.length) return state.remote.map(p => Object.assign({}, p, state.overrides[p.id] || {}));
   return PRODUCTS.map(p => product(p.id));
+}
+async function loadRemoteItems(){
+  if (!isOnline()) return;
+  try{
+    const r = await fetch(CONFIG.apiBase + "/api/items", { cache: "no-store" });
+    if (!r.ok) return;
+    const d = await r.json();
+    if (d && Array.isArray(d.items) && d.items.length){
+      state.remote = d.items; write("ph_items_v1", d.items);
+    }
+  }catch(e){}
 }
 function stockInfo(p){
   if (p.stock <= 0) return { cls:"stock-out", label:"خلص من المخزن", pill:'<span class="pill pill-out">غير متوفر</span>' };
@@ -172,6 +186,7 @@ function route(){
 
   $$("#mainNav a").forEach(a => a.classList.toggle("active", a.dataset.nav === nav));
   $$(".bottomnav a").forEach(a => a.classList.toggle("active", a.dataset.nav === nav));
+  if (seg[0] === "orders" && typeof syncOrders === "function") syncOrders();
   if (seg[0] === "rx") afterRxRender();
   if (seg[0] === "admin") afterAdminRender();
 }
