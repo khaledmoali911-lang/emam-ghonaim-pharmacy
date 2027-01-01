@@ -54,8 +54,8 @@ export default {
       if (url.pathname === "/api/rx/send" && request.method === "POST") {
         if (!telegramReady(env)) return json({ error: "البوت مش مظبوط" }, cors, 503);
         const body = await request.json();
-        await sendPrescriptionToStaff(body.image, body.lines || [], env, { from: "الموقع" });
-        return json({ ok: true }, cors);
+        const sent = await sendPrescriptionToStaff(body.image, body.lines || [], env, { from: "الموقع" });
+        return json({ ok: !!(sent && sent.photo && sent.message), telegram: sent }, cors);
       }
 
       if (url.pathname === "/api/orders" && request.method === "POST") {
@@ -307,15 +307,16 @@ function linesText(lines) {
 async function sendPrescriptionToStaff(imageDataUrl, lines, env, meta = {}) {
   const bad = lines.filter(l => l.status !== "confirmed").length;
   const caption = `📄 روشتة ${meta.from ? "من " + meta.from : ""}\n${bad ? `⚠️ ${bad} سطر محتاج مراجعة` : "✅ كل السطور مطابقة"}`;
+  const chatId = meta.chatId || env.TELEGRAM_CHAT_ID;
   const form = new FormData();
-  form.append("chat_id", env.TELEGRAM_CHAT_ID);
+  form.append("chat_id", chatId);
   form.append("caption", caption);
   form.append("photo", dataUrlToBlob(imageDataUrl), "prescription.jpg");
-  await fetch(`https://api.telegram.org/bot${env.TELEGRAM_TOKEN}/sendPhoto`, { method: "POST", body: form });
+  const photoRes = await (await fetch(`https://api.telegram.org/bot${env.TELEGRAM_TOKEN}/sendPhoto`, { method: "POST", body: form })).json().catch(() => ({}));
 
   const text = linesText(lines) + "\n\nراجع الصورة فوق، وصحّح أي سطر قبل الصرف.";
-  await tg(env, "sendMessage", {
-    chat_id: env.TELEGRAM_CHAT_ID,
+  const msgRes = await tg(env, "sendMessage", {
+    chat_id: chatId,
     text: text.slice(0, 4000),
     reply_markup: {
       inline_keyboard: [[
