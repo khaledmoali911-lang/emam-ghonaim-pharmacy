@@ -27,6 +27,7 @@ const FALLBACK_VERIFY = ["gemini-3.5-flash", "gemini-3.5-flash-lite", "gemini-2.
 const NOT_WRITTEN = "مش مكتوب";
 const MAX_IMAGE_CHARS = 9 * 1024 * 1024; // ~6.7MB صورة
 
+/* build: admin-v1 */
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
