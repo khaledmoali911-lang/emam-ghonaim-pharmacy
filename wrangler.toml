@@ -2,15 +2,15 @@ name = "emam-ghonaim-pharmacy"
 main = "worker.js"
 compatibility_date = "2026-01-01"
 workers_dev = true
+# مهم: يمنع أي بناء جديد من مسح المتغيرات والأسرار اللي بتتحط من لوحة Cloudflare
+keep_vars = true
+
+[vars]
+ALLOWED_ORIGIN = "https://khaledmoali911-lang.github.io"
 
 # تقرير آخر اليوم — ٨ مساءً بتوقيت القاهرة (١٨:٠٠ UTC)
 [triggers]
 crons = ["0 18 * * *"]
 
-# تخزين تعديلات الأسعار والمخزون (اختياري لكن مستحسن)
-# [kv_namespaces]
-# binding = "PHARMACY"
-# id = "<KV_NAMESPACE_ID>"
-
 # الأسرار بتتحط من لوحة Cloudflare → Settings → Variables and Secrets:
-#   GEMINI_KEY_1 / GEMINI_KEY_2 / TELEGRAM_TOKEN / TELEGRAM_CHAT_ID / WEBHOOK_SECRET / ALLOWED_ORIGIN
+#   GEMINI_KEY_1 / GEMINI_KEY_2 / TELEGRAM_TOKEN / TELEGRAM_CHAT_ID / WEBHOOK_SECRET
