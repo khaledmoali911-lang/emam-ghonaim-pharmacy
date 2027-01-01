@@ -26,7 +26,7 @@ function viewRx(){
       <div class="big">📄</div>
       <h4>صوّر الروشتة أو ارفع صورتها</h4>
       <p>صورة واضحة، الإضاءة كويسة، وكل السطور ظاهرة. JPG أو PNG — أقصى حجم ٦ ميجا.</p>
-      <input type="file" id="rxFile" accept="image/*" capture="environment" hidden>
+      <input type="file" id="rxFile" accept="image/*" hidden>
       <button class="btn" id="rxPick">اختار صورة</button>
       <button class="btn btn-outline" id="rxSample" style="margin-inline-start:8px">جرّب بروشتة تجريبية</button>
       <div class="hint muted" style="font-size:11.5px;margin-top:12px">الصورة بتتبعت للخادم للتحليل وبعدها بتتحفظ مع الطلب عند الصيدلي. مش بتتعرض لأي حد تاني.</div>
