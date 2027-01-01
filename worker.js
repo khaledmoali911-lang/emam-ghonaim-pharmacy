@@ -326,6 +326,12 @@ async function sendPrescriptionToStaff(imageDataUrl, lines, env, meta = {}) {
       ]]
     }
   });
+  return {
+    photo: !!(photoRes && photoRes.ok),
+    message: !!(msgRes && msgRes.ok),
+    photo_error: photoRes && photoRes.description,
+    message_error: msgRes && msgRes.description
+  };
 }
 
 async function handleTelegram(update, env) {
