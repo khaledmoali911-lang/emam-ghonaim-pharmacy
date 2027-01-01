@@ -171,7 +171,26 @@ function viewOrders(){
       ${o.items.map(i => `<div class="sum-row"><span>${esc(i.name)} × ${i.qty}${i.rx ? ' <small class="muted">(بوصفة)</small>' : ""}</span><b>${money(i.price * i.qty)}</b></div>`).join("")}
       <div class="sum-row" style="border-top:1px dashed var(--line);margin-top:8px;padding-top:10px"><span>الإجمالي (مع التوصيل)</span><b>${money(o.total)}</b></div>
       <div class="muted" style="font-size:12.5px;margin-top:8px">📍 ${esc(o.area)} — ${esc(o.addr)} · ${o.pay === "cod" ? "كاش عند الاستلام" : "إنستاباي"}</div>
+      ${(o.replies && o.replies.length) ? `<div class="notice notice-ok" style="margin-top:10px;font-size:13px"><span>💬</span><div><b>رد الصيدلية:</b> ${esc(o.replies[o.replies.length - 1].text)}</div></div>` : ""}
     </div>`).join("")}`;
+}
+
+/* ---------- مزامنة حالة الطلبات من الخادم ---------- */
+async function syncOrders(){
+  if (!isOnline() || !state.orders.length) return;
+  try{
+    const r = await fetch(CONFIG.apiBase + "/api/orders?device=" + encodeURIComponent(deviceId()), { cache: "no-store" });
+    if (!r.ok) return;
+    const d = await r.json();
+    let changed = false;
+    (d.orders || []).forEach(rem => {
+      const o = state.orders.find(x => x.num === rem.num);
+      if (o && (o.status !== rem.status || JSON.stringify(o.replies || []) !== JSON.stringify(rem.replies || []))){
+        o.status = rem.status; o.replies = rem.replies; changed = true;
+      }
+    });
+    if (changed){ write(LS.orders, state.orders); route(); }
+  }catch(e){}
 }
 
 /* ---------- أحداث السلة ---------- */
